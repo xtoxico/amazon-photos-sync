@@ -9,11 +9,18 @@ DATA_DIR="${BASE_DIR}/data"
 LOG_FILE="${DATA_DIR}/sync.log"
 LOCK_FILE="/tmp/amazon-photos-sync.lock"
 PHOTOS_HOST_DIR="${PHOTOS_HOST_DIR:?Define PHOTOS_HOST_DIR in .env}"
+PHOTOS_SUBDIR="${PHOTOS_SUBDIR:-}"
 REMOTE_ROOT_FOLDER="${REMOTE_ROOT_FOLDER:-Photos}"
 AMAZON_TLD="${AMAZON_TLD:-es}"
 MAX_FILES="${MAX_FILES:-4000}"
 MAX_GB="${MAX_GB:-35}"
 DOCKER_USER="${DOCKER_USER:-$(id -u):$(id -g)}"
+
+if [ -n "$PHOTOS_SUBDIR" ]; then
+  CONTAINER_PHOTOS_ROOT="/photos_root/${PHOTOS_SUBDIR#/}"
+else
+  CONTAINER_PHOTOS_ROOT="/photos_root"
+fi
 
 mkdir -p "$DATA_DIR"
 
@@ -53,9 +60,9 @@ fi
     --user "${DOCKER_USER}" \
     -e HOME=/tmp \
     -e TZ="${TZ}" \
-    -e PHOTOS_ROOT=/photos \
+    -e PHOTOS_ROOT="${CONTAINER_PHOTOS_ROOT}" \
     -e REMOTE_ROOT_FOLDER="${REMOTE_ROOT_FOLDER}" \
-    -v "${PHOTOS_HOST_DIR}:/photos:ro" \
+    -v "${PHOTOS_HOST_DIR}:/photos_root:ro" \
     -v "${DATA_DIR}:/data" \
     --tmpfs /tmp:size=1G,mode=1777 \
     amazon-photos-sync:latest \
