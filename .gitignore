@@ -1,0 +1,10 @@
+# Local secrets, browser profile, SQLite state, and logs (NEVER commit!)
+.env
+data/
+*.db
+*.log
+*.parquet
+cookies.json
+chrome_profile/
+__pycache__/
+*.pyc
